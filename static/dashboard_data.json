@@ -1,0 +1,18 @@
+{
+  "models": ["Decision Tree", "Random Forest", "SVM", "Gaussian Naive Bayes"],
+  "accuracies": [0.87, 0.99, 0.97, 0.99],
+  "best_model": "Random Forest",
+  "confusion_matrix": [
+    [10, 0, 0, 0],
+    [0, 12, 1, 0],
+    [0, 0, 15, 0],
+    [0, 0, 0, 11]
+  ],
+  "crop_labels": ["Rice", "Maize", "Chickpea", "Kidneybeans"],
+  "classification_report": {
+    "Rice": {"precision": 1.00, "recall": 1.00, "f1-score": 1.00},
+    "Maize": {"precision": 1.00, "recall": 0.92, "f1-score": 0.96},
+    "Chickpea": {"precision": 0.94, "recall": 1.00, "f1-score": 0.97},
+    "Kidneybeans": {"precision": 1.00, "recall": 1.00, "f1-score": 1.00}
+  }
+}

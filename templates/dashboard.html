@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="{{ lang_code }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lang['dashboard_heading'] }} - {{ lang['app_name'] }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <!-- Load Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 4rem auto;
+            padding: 2.5rem;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 24px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .dashboard-container h1 {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-family: 'Outfit', sans-serif;
+            background: linear-gradient(135deg, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.5rem;
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s ease;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .section-card h2 {
+            margin-bottom: 2rem;
+            color: #94a3b8;
+            font-size: 1.5rem;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Confusion Matrix Table */
+        .matrix-wrapper {
+            overflow-x: auto;
+            border-radius: 12px;
+        }
+
+        .matrix-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .matrix-table th,
+        .matrix-table td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-width: 90px;
+        }
+
+        .matrix-label {
+            background: rgba(255, 255, 255, 0.08);
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        /* Classification Report Table */
+        .report-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .report-table th,
+        .report-table td {
+            padding: 18px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .report-table th {
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        .f1-high {
+            color: #4ade80;
+        }
+
+        .f1-med {
+            color: #fbbf24;
+        }
+
+        .f1-low {
+            color: #f87171;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        body.lang-hi .dashboard-container {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+        }
+
+        body.lang-od .dashboard-container {
+            font-family: 'Noto Sans Oriya', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="lang-{{ lang_code }}"
+    style="background: radial-gradient(circle at 50% 0%, #1e293b, #0b1120); min-height: 100vh; color: #f8fafc;">
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="/" class="navbar-brand">{{ lang['app_name'] }}</a>
+
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="navbar-links" id="navbar-links">
+            <a href="/" class="nav-link">{{ lang['nav_home'] }}</a>
+            <a href="/yield" class="nav-link">{{ lang['nav_yield'] }}</a>
+            <a href="/dashboard" class="nav-link active">{{ lang['nav_dashboard'] }}</a></a>
+            <a href="/fertilizer" class="nav-link">{ lang['nav_fertilizer'] }</a>
+        </div>
+
+        <div class="lang-toggle">
+            <a href="/set-lang/en" class="lang-btn {{ 'active' if lang_code == 'en' }}">EN</a>
+            <a href="/set-lang/hi" class="lang-btn {{ 'active' if lang_code == 'hi' }}">HI</a>
+            <a href="/set-lang/od" class="lang-btn {{ 'active' if lang_code == 'od' }}">OD</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <h1>{{ lang['dashboard_heading'] }}</h1>
+
+        <!-- SECTION 1: Accuracy Bar Chart -->
+        <div class="section-card">
+            <h2>📊 {{ lang['accuracy_chart_title'] }}</h2>
+            <div style="height: 400px;">
+                <canvas id="accuracyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- SECTION 2: Confusion Matrix -->
+        {% if dashboard_data.confusion_matrix %}
+        <div class="section-card">
+            <h2>🧩 {{ lang['confusion_matrix_title'] }} ({{ dashboard_data.best_model }})</h2>
+            <p style="color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem;">Visualizing actual vs predicted labels.
+                Darker green indicates higher accuracy.</p>
+            <div class="matrix-wrapper">
+                <table class="matrix-table">
+                    <thead>
+                        <tr>
+                            <th class="matrix-label">Actual \ Predicted</th>
+                            {% for label in dashboard_data.crop_labels %}
+                            <th class="matrix-label">{{ label }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in dashboard_data.confusion_matrix %}
+                        {% set outer_loop = loop %}
+                        <tr>
+                            <td class="matrix-label">{{ dashboard_data.crop_labels[outer_loop.index0] }}</td>
+                            {% for val in row %}
+                            {# Simple coloring logic #}
+                            {% set intensity = (val / 15) %}
+                            {% if intensity > 1 %}{% set intensity = 1 %}{% endif %}
+                            <td
+                                style="background: rgba(34, 197, 94, {{ intensity }}); color: {{ 'white' if intensity > 0.4 else '#94a3b8' }}; font-weight: bold;">
+                                {{ val }}
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- SECTION 3: Classification Report Table -->
+        {% if dashboard_data.classification_report %}
+        <div class="section-card">
+            <h2>📋 {{ lang['classification_report_title'] }}</h2>
+            <div class="matrix-wrapper">
+                <table class="report-table">
+                    <thead>
+                        <tr>
+                            <th>{{ lang['label_crop_type'] }}</th>
+                            <th>{{ lang['label_precision'] }}</th>
+                            <th>{{ lang['label_recall'] }}</th>
+                            <th>{{ lang['label_f1_score'] }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for crop, metrics in
+                        dashboard_data.classification_report.items()|sort(attribute='1.f1-score', reverse=True) %}
+                        <tr>
+                            <td style="font-weight: 600; color: #e2e8f0;">{{ crop }}</td>
+                            <td>{{ metrics.precision }}</td>
+                            <td>{{ metrics.recall }}</td>
+                            <td class="{% if metrics['f1-score'] >= 0.95 %}f1-high{% elif metrics['f1-score'] >= 0.85 %}f1-med{% else %}f1-low{% endif %}"
+                                style="font-weight: 800; font-size: 1.1rem;">
+                                {{ metrics['f1-score'] }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <a href="/" class="btn"
+            style="margin-top: 1rem; background: rgba(255,255,255,0.05); color: #94a3b8; text-decoration: none; padding: 1rem 2rem; border-radius: 12px; display: inline-block;">
+            ← {{ lang['back_button'] }}
+        </a>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p><span class="highlight">Krishi Mitra-Turning Soil Data into Solutions</span></p>
+        <p>© 2026 Krishi Mitra · Built for Indian Farmers 🇮🇳</p>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('navbar-links');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const ctx = document.getElementById('accuracyChart').getContext('2d');
+            const dashboardData = {{ dashboard_data|tojson }};
+
+            if (!dashboardData.models) return;
+
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: dashboardData.models,
+                    datasets: [{
+                        label: 'Accuracy (%)',
+                        data: dashboardData.accuracies.map(acc => acc * 100),
+                        backgroundColor: dashboardData.models.map(m => {
+                            if (m === 'Decision Tree') return '#f59e0b';
+                            if (m === 'Random Forest') return '#22c55e';
+                            if (m === 'SVM') return '#3b82f6';
+                            return '#a855f7'; // GNB
+                        }),
+                        borderRadius: 12,
+                        barThickness: 50
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14, family: 'Outfit' },
+                            bodyFont: { size: 14 },
+                            callbacks: {
+                                label: (ctx) => ` Accuracy: ${ctx.raw}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: '#64748b', stepSize: 20 },
+                            grid: { color: 'rgba(255, 255, 255, 0.05)' }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8', font: { family: 'Outfit', size: 13 } },
+                            grid: { display: false }
+                        }
+                    }
+                },
+                plugins: [{
+                    id: 'bestModelStar',
+                    afterDraw: (chart) => {
+                        const { ctx, data } = chart;
+                        data.labels.forEach((label, i) => {
+                            if (label === dashboardData.best_model) {
+                                const meta = chart.getDatasetMeta(0);
+                                const rect = meta.data[i];
+                                ctx.font = '24px serif';
+                                ctx.textAlign = 'center';
+                                ctx.fillText('⭐', rect.x, rect.y - 15);
+                            }
+                        });
+                    }
+                }]
+            });
+        });
+    </script>
+</body>
+
+</html>

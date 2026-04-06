@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Mitra — Entity Relationship Diagram</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fira+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4e8 0%, #e8eee0 30%, #f5f0e0 60%, #eef2e6 100%);
+            min-height: 100vh;
+            padding: 30px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .er-container {
+            width: 1020px;
+            position: relative;
+        }
+
+        /* ===== Title ===== */
+        .er-title {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 40px;
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== Group Badge ===== */
+        .group-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: linear-gradient(135deg, #7b1fa2, #9c27b0);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            line-height: 1.5;
+            box-shadow: 0 3px 10px rgba(123, 31, 162, 0.3);
+        }
+
+        .group-badge .line1 {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .group-badge .line2 {
+            font-size: 11px;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        /* ===== Entity Table ===== */
+        .entity {
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            background: #fff;
+            position: absolute;
+            min-width: 250px;
+        }
+
+        .entity-header {
+            padding: 10px 16px;
+            font-family: 'Fira Mono', monospace;
+            font-size: 15px;
+            font-weight: 700;
+            color: #fff;
+            text-align: center;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Header colors */
+        .header-green { background: linear-gradient(135deg, #388e3c, #43a047); }
+        .header-blue { background: linear-gradient(135deg, #1565c0, #1976d2); }
+        .header-orange { background: linear-gradient(135deg, #e65100, #f4511e); }
+        .header-purple { background: linear-gradient(135deg, #6a1b9a, #8e24aa); }
+
+        /* Rows */
+        .entity-row {
+            display: flex;
+            align-items: center;
+            padding: 7px 14px;
+            border-bottom: 1px solid #e8e8e8;
+            font-family: 'Fira Mono', monospace;
+            font-size: 13px;
+            color: #333;
+            min-height: 34px;
+        }
+
+        .entity-row:last-child {
+            border-bottom: none;
+        }
+
+        .entity-row:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .row-key {
+            width: 28px;
+            flex-shrink: 0;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 3px;
+            padding: 2px 4px;
+            text-align: center;
+            margin-right: 8px;
+        }
+
+        .key-pk {
+            background: #fff3e0;
+            color: #e65100;
+            border: 1px solid #ffb74d;
+        }
+
+        .key-fk {
+            background: #e3f2fd;
+            color: #1565c0;
+            border: 1px solid #64b5f6;
+        }
+
+        .key-empty {
+            background: transparent;
+            border: none;
+        }
+
+        .row-name {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .row-name-pk {
+            font-weight: 700;
+            text-decoration: underline;
+        }
+
+        .row-name-fk {
+            color: #1565c0;
+            font-weight: 600;
+        }
+
+        .row-type {
+            font-size: 11px;
+            color: #888;
+            font-weight: 400;
+            text-align: right;
+            min-width: 65px;
+        }
+
+        /* ===== SVG Relationships ===== */
+        .relationships-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .entity {
+            z-index: 2;
+        }
+
+        /* ===== Relationship Label ===== */
+        .rel-label {
+            position: absolute;
+            font-size: 13px;
+            font-weight: 600;
+            font-style: italic;
+            z-index: 3;
+            white-space: nowrap;
+        }
+
+        .rel-label-green {
+            color: #2e7d32;
+        }
+
+        .rel-label-orange {
+            color: #e65100;
+        }
+
+        /* ===== Standalone Note ===== */
+        .standalone-note {
+            position: absolute;
+            font-size: 13px;
+            color: #666;
+            font-style: italic;
+            z-index: 3;
+        }
+
+        /* ===== Legend ===== */
+        .legend {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 14px 20px;
+            font-size: 12px;
+            color: #555;
+            line-height: 1.8;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .legend-line {
+            font-family: 'Fira Mono', monospace;
+        }
+
+        .legend-line .hl-pk {
+            color: #e65100;
+            font-weight: 600;
+        }
+
+        .legend-line .hl-fk {
+            color: #1565c0;
+            font-weight: 600;
+        }
+
+        .legend-note {
+            color: #999;
+            font-style: italic;
+            border-top: 1px dashed #ddd;
+            padding-top: 4px;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="er-container" style="height: 870px;">
+
+        <!-- Title -->
+        <div class="er-title">Krishi Mitra &nbsp;— &nbsp;Entity Relationship Diagram</div>
+
+
+
+        <!-- ===== SVG for Relationship Lines ===== -->
+        <svg class="relationships-svg" viewBox="0 0 1020 870" xmlns="http://www.w3.org/2000/svg">
+            <!-- SOIL_INPUT to CROP_RECOMMENDATION: "generates (one to many)" -->
+            <!-- From SOIL_INPUT right side to CROP_RECOMMENDATION left side -->
+            <!-- Route: right from SOIL_INPUT, up to midpoint, then right into CROP_RECOMMENDATION -->
+            <path d="M 258 155 L 300 155 L 300 105 L 340 105 L 340 170 L 368 170"
+                  fill="none" stroke="#2e7d32" stroke-width="2.5"/>
+            <!-- One-side bars at SOIL_INPUT end -->
+            <line x1="262" y1="145" x2="262" y2="165" stroke="#2e7d32" stroke-width="2.5"/>
+            <line x1="268" y1="145" x2="268" y2="165" stroke="#2e7d32" stroke-width="2.5"/>
+            <!-- Crow's foot at CROP_RECOMMENDATION end -->
+            <line x1="368" y1="170" x2="355" y2="158" stroke="#2e7d32" stroke-width="2.5"/>
+            <line x1="368" y1="170" x2="355" y2="182" stroke="#2e7d32" stroke-width="2.5"/>
+            <line x1="368" y1="170" x2="355" y2="170" stroke="#2e7d32" stroke-width="2.5"/>
+
+            <!-- SOIL_INPUT to FERTILIZER_ADVICE: "triggers (one to many)" -->
+            <path d="M 258 280 L 320 280 L 320 485 L 368 485"
+                  fill="none" stroke="#e65100" stroke-width="2.5"/>
+            <!-- One-side bars at SOIL_INPUT end -->
+            <line x1="262" y1="270" x2="262" y2="290" stroke="#e65100" stroke-width="2.5"/>
+            <line x1="268" y1="270" x2="268" y2="290" stroke="#e65100" stroke-width="2.5"/>
+            <!-- Crow's foot at FERTILIZER_ADVICE end -->
+            <line x1="368" y1="485" x2="355" y2="473" stroke="#e65100" stroke-width="2.5"/>
+            <line x1="368" y1="485" x2="355" y2="497" stroke="#e65100" stroke-width="2.5"/>
+            <line x1="368" y1="485" x2="355" y2="485" stroke="#e65100" stroke-width="2.5"/>
+
+            <!-- Dashed line from YIELD_PREDICTION (standalone) -->
+            <!-- No connecting line needed since it's standalone -->
+        </svg>
+
+        <!-- ===== Relationship Labels ===== -->
+        <div class="rel-label rel-label-green" style="top: 82px; left: 288px;">
+            generates &nbsp;(one to many)
+        </div>
+
+        <div class="rel-label rel-label-orange" style="top: 370px; left: 280px;">
+            triggers &nbsp;(one to many)
+        </div>
+
+        <!-- Standalone note -->
+        <div class="standalone-note" style="top: 168px; left: 665px;">
+            Standalone — no FK link
+        </div>
+
+        <!-- ===== SOIL_INPUT Entity ===== -->
+        <div class="entity" style="top: 60px; left: 8px; width: 250px;">
+            <div class="entity-header header-green">SOIL_INPUT</div>
+            <div class="entity-row">
+                <span class="row-key key-pk">PK</span>
+                <span class="row-name row-name-pk">id</span>
+                <span class="row-type">INT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">state</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">district</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">nitrogen</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">phosphorus</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">potassium</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">ph</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">temperature</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">humidity</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">rainfall</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">submitted_at</span>
+                <span class="row-type">DATETIME</span>
+            </div>
+        </div>
+
+        <!-- ===== CROP_RECOMMENDATION Entity ===== -->
+        <div class="entity" style="top: 100px; left: 370px; width: 250px;">
+            <div class="entity-header header-blue">CROP_RECOMMENDATION</div>
+            <div class="entity-row">
+                <span class="row-key key-pk">PK</span>
+                <span class="row-name row-name-pk">id</span>
+                <span class="row-type">INT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-fk">FK</span>
+                <span class="row-name row-name-fk">soil_input_id</span>
+                <span class="row-type">INT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">crop_name</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">confidence</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">regional_tag</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">created_at</span>
+                <span class="row-type">DATETIME</span>
+            </div>
+        </div>
+
+        <!-- ===== YIELD_PREDICTION Entity ===== -->
+        <div class="entity" style="top: 220px; left: 730px; width: 260px;">
+            <div class="entity-header header-purple">YIELD_PREDICTION</div>
+            <div class="entity-row">
+                <span class="row-key key-pk">PK</span>
+                <span class="row-name row-name-pk">id</span>
+                <span class="row-type">INT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">state</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">season</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">crop</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">area_acres</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">predicted_yield</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">total_production</span>
+                <span class="row-type">FLOAT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">created_at</span>
+                <span class="row-type">DATETIME</span>
+            </div>
+        </div>
+
+        <!-- ===== FERTILIZER_ADVICE Entity ===== -->
+        <div class="entity" style="top: 420px; left: 370px; width: 250px;">
+            <div class="entity-header header-orange">FERTILIZER_ADVICE</div>
+            <div class="entity-row">
+                <span class="row-key key-pk">PK</span>
+                <span class="row-name row-name-pk">id</span>
+                <span class="row-type">INT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-fk">FK</span>
+                <span class="row-name row-name-fk">soil_input_id</span>
+                <span class="row-type">INT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">deficient_nutrient</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">fertilizer_name</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">advice_text</span>
+                <span class="row-type">TEXT</span>
+            </div>
+            <div class="entity-row">
+                <span class="row-key key-empty"></span>
+                <span class="row-name">created_at</span>
+                <span class="row-type">DATETIME</span>
+            </div>
+        </div>
+
+        <!-- ===== Legend ===== -->
+        <div class="legend" style="bottom: 20px; left: 8px;">
+            <div class="legend-line">
+                <span class="hl-pk">PK</span> = Primary Key (underlined) &nbsp;&nbsp;&nbsp;
+                <span class="hl-fk">FK</span> = Foreign Key (links tables)
+            </div>
+            <div class="legend-line">
+                || = one side &nbsp;&nbsp;&nbsp;
+                &lt;&lt;&lt; = many side (crow's foot notation)
+            </div>
+            <div class="legend-note">
+                - - - = standalone table, no direct relationship to others
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>

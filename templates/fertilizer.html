@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="{{ lang_code }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lang['app_name'] }} — {{ lang['fertilizer_pred_heading'] }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .result-title { font-size: 1.2rem; color: #555; }
+        .result-value { font-size: 2rem; font-weight: 700; color: #2ecc71; margin-top: 0.5rem; }
+    </style>
+</head>
+<body class="lang-{{ lang_code }}">
+    <nav class="navbar" id="navbar">
+        <a href="/" class="navbar-brand">{{ lang['app_name'] }}</a>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Navigation">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="navbar-links" id="navbar-links">
+            <a href="/" class="nav-link">{{ lang['nav_home'] }}</a>
+            <a href="/yield" class="nav-link">{{ lang['nav_yield'] }}</a>
+            <a href="/dashboard" class="nav-link">{{ lang['nav_dashboard'] }}</a>
+            <a href="/fertilizer" class="nav-link active">{{ lang.get('nav_fertilizer', 'Fertilizer') }}</a>
+        </div>
+        <div class="lang-toggle">
+            <a href="/set-lang/en" class="lang-btn {{ 'active' if lang_code == 'en' }}">EN</a>
+            <a href="/set-lang/hi" class="lang-btn {{ 'active' if lang_code == 'hi' }}">HI</a>
+            <a href="/set-lang/od" class="lang-btn {{ 'active' if lang_code == 'od' }}">OD</a>
+        </div>
+    </nav>
+
+    <section class="hero" style="height: 40vh; min-height: 300px;">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>{{ lang.get('fertilizer_pred_heading', 'Fertilizer Prediction') }}</h1>
+        </div>
+    </section>
+
+    <main class="form-section">
+        <div class="form-card">
+            <form action="/fertilizer-predict" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="temperature">{{ lang['label_temperature'] }}</label>
+                        <input type="number" id="temperature" name="temperature" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="moisture">{{ lang.get('label_moisture', 'Moisture %') }}</label>
+                        <input type="number" id="moisture" name="moisture" step="0.1" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="soil_type">{{ lang.get('label_soil_type', 'Soil Type') }}</label>
+                        <select id="soil_type" name="soil_type" required>
+                            <option value="">{{ lang.get('select_soil_type', 'Select Soil Type') }}</option>
+                            <option value="Black">Black</option>
+                            <option value="Clayey">Clayey</option>
+                            <option value="Loamy">Loamy</option>
+                            <option value="Red">Red</option>
+                            <option value="Sandy">Sandy</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="crop_type">{{ lang.get('label_crop_type', 'Crop Type') }}</label>
+                        <select id="crop_type" name="crop_type" required>
+                            <option value="">{{ lang.get('select_crop', 'Select Crop') }}</option>
+                            <option value="Barley">Barley</option>
+                            <option value="Cotton">Cotton</option>
+                            <option value="Ground Nuts">Ground Nuts</option>
+                            <option value="Maize">Maize</option>
+                            <option value="Millets">Millets</option>
+                            <option value="Oil seeds">Oil seeds</option>
+                            <option value="Paddy">Paddy</option>
+                            <option value="Pulses">Pulses</option>
+                            <option value="Sugarcane">Sugarcane</option>
+                            <option value="Tobacco">Tobacco</option>
+                            <option value="Wheat">Wheat</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row form-row-3">
+                    <div class="form-group">
+                        <label for="nitrogen">{{ lang['label_nitrogen'] }}</label>
+                        <input type="number" id="nitrogen" name="nitrogen" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phosphorus">{{ lang['label_phosphorus'] }}</label>
+                        <input type="number" id="phosphorus" name="phosphorus" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="potassium">{{ lang['label_potassium'] }}</label>
+                        <input type="number" id="potassium" name="potassium" step="0.1" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-submit">
+                    <span class="btn-text">{{ lang.get('label_predict_fertilizer', 'Predict Fertilizer') }}</span>
+                </button>
+            </form>
+
+            {% if prediction %}
+            <div class="result-box">
+                <div class="result-title">{{ lang.get('recommended_fertilizer', 'Recommended Fertilizer') }}</div>
+                <div class="result-value">{{ prediction }}</div>
+            </div>
+            {% endif %}
+            
+            {% if error %}
+            <div class="result-box" style="border-left: 4px solid #e74c3c;">
+                <div class="result-title" style="color: #e74c3c;">Error</div>
+                <div style="margin-top: 0.5rem;">{{ error }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p><span class="highlight">Krishi Mitra</span></p>
+        <p>© 2026 Krishi Mitra</p>
+    </footer>
+
+    <script>
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('navbar-links');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+</html>

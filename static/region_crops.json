@@ -1,0 +1,17 @@
+{
+  "Andhra Pradesh": ["rice", "maize", "cotton"],
+  "Maharashtra": ["cotton", "sugarcane", "jowar", "bajra", "wheat"],
+  "Punjab": ["wheat", "rice", "cotton", "maize"],
+  "Odisha": ["rice", "jute", "coconut", "maize", "pulses"],
+  "West Bengal": ["rice", "jute", "tea", "potato"],
+  "Uttar Pradesh": ["wheat", "rice", "sugarcane", "lentil"],
+  "Madhya Pradesh": ["soybean", "wheat", "chickpea", "maize"],
+  "Karnataka": ["coffee", "rice", "maize", "sugarcane", "cotton"],
+  "Gujarat": ["cotton", "groundnut", "wheat"],
+  "Tamil Nadu": ["rice", "maize", "groundnut", "cotton", "sugarcane"],
+  "Rajasthan": ["bajra", "wheat", "mustard"],
+  "Haryana": ["wheat", "rice", "cotton", "mustard"],
+  "Bihar": ["rice", "wheat", "maize", "jute"],
+  "Assam": ["tea", "rice", "jute"],
+  "Kerala": ["coconut", "coffee", "rubber", "pepper"]
+}

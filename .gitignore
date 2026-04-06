@@ -1,0 +1,16 @@
+venv/
+__pycache__/
+*.pyc
+node_modules/
+instance/
+*.db
+.env
+.vscode/
+
+# Ignore debug txt files
+load_result.txt
+model_info.txt
+model_output.txt
+output*.txt
+startup_debug.txt
+tmp_info.txt

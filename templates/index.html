@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="{{ lang_code }}">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lang['app_name'] }} — {{ lang['hero_title'] }}</title>
+    <meta name="description" content="{{ lang['hero_subtitle'] }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="lang-{{ lang_code }}">
+
+    <!-- ═══════════ NAVBAR ═══════════ -->
+    <nav class="navbar" id="navbar">
+        <a href="/" class="navbar-brand">{{ lang['app_name'] }}</a>
+
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="navbar-links" id="navbar-links">
+            <a href="/" class="nav-link active">{{ lang['nav_home'] }}</a>
+            <a href="/yield" class="nav-link">{{ lang['nav_yield'] }}</a>
+            <a href="/dashboard" class="nav-link">{{ lang['nav_dashboard'] }}</a></a>
+            <a href="/fertilizer" class="nav-link">{ lang['nav_fertilizer'] }</a>
+        </div>
+
+        <div class="lang-toggle">
+            <a href="/set-lang/en" class="lang-btn {{ 'active' if lang_code == 'en' }}">EN</a>
+            <a href="/set-lang/hi" class="lang-btn {{ 'active' if lang_code == 'hi' }}">HI</a>
+            <a href="/set-lang/od" class="lang-btn {{ 'active' if lang_code == 'od' }}">OD</a>
+        </div>
+    </nav>
+
+    <!-- ═══════════ HERO ═══════════ -->
+    <section class="hero" id="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+            <h1>{{ lang['hero_title'] }}</h1>
+            <p>{{ lang['hero_subtitle'] }}</p>
+        </div>
+    </section>
+
+    <!-- ═══════════ FORM CARD ═══════════ -->
+    <main class="form-section" id="form-section">
+        <div class="form-card">
+            <h2 class="form-title">{{ lang['form_title'] }}</h2>
+
+            <form action="/predict" method="POST" id="predict-form">
+
+                <!-- Row: State + District -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="state">{{ lang['label_state'] }}</label>
+                        <select id="state" name="state" required>
+                            <option value="">{{ lang['select_state'] }}</option>
+                            <option value="Andhra Pradesh">Andhra Pradesh</option>
+                            <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                            <option value="Assam">Assam</option>
+                            <option value="Bihar">Bihar</option>
+                            <option value="Chhattisgarh">Chhattisgarh</option>
+                            <option value="Goa">Goa</option>
+                            <option value="Gujarat">Gujarat</option>
+                            <option value="Haryana">Haryana</option>
+                            <option value="Himachal Pradesh">Himachal Pradesh</option>
+                            <option value="Jharkhand">Jharkhand</option>
+                            <option value="Karnataka">Karnataka</option>
+                            <option value="Kerala">Kerala</option>
+                            <option value="Madhya Pradesh">Madhya Pradesh</option>
+                            <option value="Maharashtra">Maharashtra</option>
+                            <option value="Manipur">Manipur</option>
+                            <option value="Meghalaya">Meghalaya</option>
+                            <option value="Mizoram">Mizoram</option>
+                            <option value="Nagaland">Nagaland</option>
+                            <option value="Odisha">Odisha</option>
+                            <option value="Punjab">Punjab</option>
+                            <option value="Rajasthan">Rajasthan</option>
+                            <option value="Sikkim">Sikkim</option>
+                            <option value="Tamil Nadu">Tamil Nadu</option>
+                            <option value="Telangana">Telangana</option>
+                            <option value="Tripura">Tripura</option>
+                            <option value="Uttar Pradesh">Uttar Pradesh</option>
+                            <option value="Uttarakhand">Uttarakhand</option>
+                            <option value="West Bengal">West Bengal</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="district">{{ lang['label_district'] }}</label>
+                        <input type="text" id="district" name="district"
+                            placeholder="{{ lang['placeholder_district'] }}" required>
+                    </div>
+                </div>
+
+                <!-- Weather fetch button -->
+                <div class="form-row weather-row">
+                    <button type="button" id="fetch-weather-btn" class="btn btn-weather" onclick="fetchWeather()">
+                        <span class="btn-text">{{ lang['label_fetch_weather'] }}</span>
+                        <span class="spinner hidden" id="weather-spinner"></span>
+                    </button>
+                    <span class="weather-status" id="weather-status"></span>
+                </div>
+
+                <!-- Row: Temperature + Humidity -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="temperature">
+                            {{ lang['label_temperature'] }}
+                            <span class="check-icon hidden" id="check-temp">✓</span>
+                        </label>
+                        <input type="number" id="temperature" name="temperature" step="0.1"
+                            placeholder="{{ lang['placeholder_temperature'] }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="humidity">
+                            {{ lang['label_humidity'] }}
+                            <span class="check-icon hidden" id="check-humidity">✓</span>
+                        </label>
+                        <input type="number" id="humidity" name="humidity" step="0.1"
+                            placeholder="{{ lang['placeholder_humidity'] }}" required>
+                    </div>
+                </div>
+
+                <!-- Row: pH + Rainfall -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="ph">{{ lang['label_ph'] }}</label>
+                        <input type="number" id="ph" name="ph" step="0.01" min="0" max="14"
+                            placeholder="{{ lang['placeholder_ph'] }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="rainfall">
+                            {{ lang['label_rainfall'] }}
+                            <span class="check-icon hidden" id="check-rainfall">✓</span>
+                        </label>
+                        <input type="number" id="rainfall" name="rainfall" step="0.1"
+                            placeholder="{{ lang['placeholder_rainfall'] }}" required>
+                    </div>
+                </div>
+
+                <!-- Row: N + P + K -->
+                <div class="form-row form-row-3">
+                    <div class="form-group">
+                        <label for="nitrogen">{{ lang['label_nitrogen'] }}</label>
+                        <input type="number" id="nitrogen" name="nitrogen" step="0.1"
+                            placeholder="{{ lang['placeholder_npk'] }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phosphorus">{{ lang['label_phosphorus'] }}</label>
+                        <input type="number" id="phosphorus" name="phosphorus" step="0.1"
+                            placeholder="{{ lang['placeholder_npk'] }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="potassium">{{ lang['label_potassium'] }}</label>
+                        <input type="number" id="potassium" name="potassium" step="0.1"
+                            placeholder="{{ lang['placeholder_npk'] }}" required>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn btn-submit" id="submit-btn">
+                    <span class="btn-text">{{ lang['label_submit'] }}</span>
+                    <span class="btn-loader hidden"></span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="footer">
+        <p><span class="highlight">Krishi Mitra-Turning Soil Data into Solutions</span></p>
+        <p>© 2026 Krishi Mitra · Built for Indian Farmers 🇮🇳</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('navbar-links');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="{{ lang_code }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ lang['result_heading'] }} - {{ lang['app_name'] }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Oriya:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .result-page-container {
+            max-width: 800px;
+            margin: 4rem auto;
+            padding: 2.5rem;
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-card {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 24px;
+            padding: 3rem;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .result-card h1 {
+            font-size: 2.2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            background: linear-gradient(135deg, #4ade80, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 800;
+        }
+
+        .badge-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .badge {
+            padding: 0.6rem 1.5rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge.regional-yes { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
+        .badge.regional-no { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+
+        .crops-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .crop-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            padding: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .crop-item:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .crop-item.top-choice {
+            border-color: rgba(34, 197, 94, 0.4);
+            background: rgba(34, 197, 94, 0.05);
+        }
+
+        .crop-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .crop-name { font-size: 1.25rem; font-weight: 700; color: #f8fafc; }
+        .crop-conf { font-weight: 800; color: #4ade80; }
+
+        .progress-bg {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            height: 10px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #4ade80);
+            width: 0%;
+            transition: width 1s ease-out;
+        }
+
+        .advice-box {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .advice-icon { font-size: 2rem; }
+        .advice-text h3 { color: #93c5fd; margin-bottom: 0.5rem; font-size: 1.2rem; }
+        .advice-text p { color: #94a3b8; line-height: 1.6; }
+
+        @media (max-width: 600px) {
+            .result-card { padding: 1.5rem; }
+            .advice-box { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body class="lang-{{ lang_code }}" style="background: radial-gradient(circle at 50% 0%, #1e293b, #0b1120); min-height: 100vh; color: #f8fafc;">
+
+    <!-- NAVBAR -->
+    <nav class="navbar" id="navbar">
+        <a href="/" class="navbar-brand">{{ lang['app_name'] }}</a>
+
+        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle Navigation">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="navbar-links" id="navbar-links">
+             <a href="/" class="nav-link active">{{ lang['nav_home'] }}</a>
+             <a href="/yield" class="nav-link">{{ lang['nav_yield'] }}</a>
+             <a href="/dashboard" class="nav-link">{{ lang['nav_dashboard'] }}</a></a>
+            <a href="/fertilizer" class="nav-link">{ lang['nav_fertilizer'] }</a>
+        </div>
+
+        <div class="lang-toggle">
+            <a href="/set-lang/en" class="lang-btn {{ 'active' if lang_code == 'en' }}">EN</a>
+            <a href="/set-lang/hi" class="lang-btn {{ 'active' if lang_code == 'hi' }}">HI</a>
+            <a href="/set-lang/od" class="lang-btn {{ 'active' if lang_code == 'od' }}">OD</a>
+        </div>
+    </nav>
+
+    <div class="result-page-container">
+        <div class="result-card">
+            <h1>{{ lang['result_heading'] }}</h1>
+            
+            <div class="badge-container">
+                {% if selected_state %}
+                    {% if is_regional %}
+                        <div class="badge regional-yes"><span>✅</span> {{ lang['result_regional'] }}</div>
+                    {% else %}
+                        <div class="badge regional-no"><span>⚠️</span> {{ lang['result_not_regional'] }}</div>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <div class="crops-grid">
+                {% for crop in top_crops %}
+                <div class="crop-item {% if loop.first %}top-choice{% endif %}">
+                    <div class="crop-header">
+                        <div class="crop-name">{{ crop.name }} {% if loop.first %} 🏆{% endif %}</div>
+                        <div class="crop-conf">{{ crop.confidence }}%</div>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-bar" data-confidence="{{ crop.confidence }}"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="advice-box">
+                <div class="advice-icon">🌱</div>
+                <div class="advice-text">
+                    <h3>{{ lang['fertilizer_heading'] }}</h3>
+                    <p>{{ fertilizer_advice }}</p>
+                </div>
+            </div>
+
+            <a href="/" class="btn" style="background: rgba(255,255,255,0.05); color: #94a3b8; text-decoration: none; padding: 1rem 2rem; border-radius: 12px; display: inline-block; width: auto; text-align: center;">
+                ← {{ lang['back_button'] }}
+            </a>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p><span class="highlight">Krishi Mitra-Turning Soil Data into Solutions</span></p>
+        <p>© 2026 Krishi Mitra · Built for Indian Farmers 🇮🇳</p>
+    </footer>
+
+    <script>
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const navLinks = document.getElementById('navbar-links');
+        if (menuToggle) {
+            menuToggle.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+
+        // Animate progress bars
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                document.querySelectorAll('.progress-bar').forEach(bar => {
+                    bar.style.width = bar.getAttribute('data-confidence') + '%';
+                });
+            }, 300);
+        });
+    </script>
+</body>
+</html>

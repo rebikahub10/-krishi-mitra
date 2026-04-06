@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Krishi Mitra — Application Flow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            display: flex;
+            justify-content: center;
+            padding: 30px 20px 60px;
+            min-height: 100vh;
+        }
+
+        .flowchart-container {
+            width: 720px;
+            position: relative;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* ===== Node Styles ===== */
+        .node {
+            text-align: center;
+            padding: 14px 24px;
+            border-radius: 8px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .node .label {
+            font-weight: 700;
+            font-size: 14px;
+            line-height: 1.3;
+        }
+
+        .node .sub {
+            font-size: 12px;
+            font-weight: 400;
+            margin-top: 3px;
+            font-style: italic;
+            opacity: 0.85;
+        }
+
+        /* Rounded pill */
+        .node-pill {
+            border-radius: 30px;
+            display: inline-block;
+            padding: 12px 32px;
+        }
+
+        /* Start node */
+        .node-start {
+            background: #f5e6d0;
+            border: 2px solid #c9a96e;
+            color: #5a3e1b;
+        }
+
+        /* Homepage */
+        .node-homepage {
+            background: linear-gradient(135deg, #4db6ac, #26a69a);
+            color: #fff;
+            border-radius: 10px;
+            padding: 18px 30px;
+            box-shadow: 0 3px 12px rgba(38, 166, 154, 0.3);
+        }
+
+        /* Language toggle */
+        .node-language {
+            background: #fff;
+            border: 2px solid #5c6bc0;
+            color: #3949ab;
+            border-radius: 8px;
+            padding: 12px 18px;
+        }
+
+        /* Dashboard */
+        .node-dashboard {
+            background: #fff;
+            border: 2px solid #37474f;
+            color: #263238;
+            border-radius: 8px;
+            padding: 12px 18px;
+        }
+
+        /* Select state */
+        .node-select {
+            background: #a5d6a7;
+            color: #1b5e20;
+            border-radius: 10px;
+            padding: 16px 28px;
+        }
+
+        /* Fetch Weather */
+        .node-weather {
+            background: linear-gradient(135deg, #4db6ac, #26a69a);
+            color: #fff;
+            border-radius: 10px;
+            padding: 16px 28px;
+            box-shadow: 0 3px 12px rgba(38, 166, 154, 0.3);
+        }
+
+        /* API success */
+        .node-api-success {
+            background: #e8f5e9;
+            border: 2px solid #66bb6a;
+            color: #2e7d32;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        /* API fail */
+        .node-api-fail {
+            background: #fff3e0;
+            border: 2px solid #ffa726;
+            color: #e65100;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        /* Enter NPK */
+        .node-npk {
+            background: #ffe0b2;
+            color: #4e342e;
+            border-radius: 10px;
+            padding: 16px 28px;
+        }
+
+        /* Click Get Recommendation */
+        .node-recommend {
+            background: #455a64;
+            color: #fff;
+            border-radius: 10px;
+            padding: 16px 28px;
+            box-shadow: 0 3px 10px rgba(69, 90, 100, 0.3);
+        }
+
+        /* Flask backend */
+        .node-flask {
+            background: #90caf9;
+            color: #0d47a1;
+            border-radius: 12px;
+            padding: 16px 28px;
+            border: 2px solid #64b5f6;
+        }
+
+        /* Result page - wavy shape via border-radius */
+        .node-result {
+            background: #c8e6c9;
+            color: #1b5e20;
+            border-radius: 40% 10% 40% 10% / 20% 50% 20% 50%;
+            padding: 20px 36px;
+        }
+
+        /* Top 3 crops */
+        .node-top3 {
+            background: #e8eaf6;
+            border: 2px solid #7986cb;
+            color: #283593;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        /* Regional badge */
+        .node-regional {
+            background: #e8f5e9;
+            border: 2px solid #66bb6a;
+            color: #2e7d32;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        /* Fertilizer advice */
+        .node-fertilizer {
+            background: #fff3e0;
+            border: 2px solid #ffa726;
+            color: #e65100;
+            border-radius: 8px;
+            padding: 12px 16px;
+        }
+
+        /* Yield page */
+        .node-yield-page {
+            background: #d7ccc8;
+            border: 2px solid #8d6e63;
+            color: #3e2723;
+            border-radius: 10px;
+            padding: 16px 28px;
+        }
+
+        /* Yield result */
+        .node-yield-result {
+            background: #455a64;
+            color: #fff;
+            border-radius: 10px;
+            padding: 16px 28px;
+            box-shadow: 0 3px 10px rgba(69, 90, 100, 0.3);
+        }
+
+        /* ===== Layout rows ===== */
+        .row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            margin-bottom: 0;
+        }
+
+        .row-homepage {
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .row-api-branches {
+            justify-content: space-between;
+            padding: 0 40px;
+        }
+
+        .row-results {
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        /* ===== SVG Arrows ===== */
+        .arrows-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* ===== Connector lines using pseudo-elements ===== */
+
+        /* Vertical connector */
+        .v-connector {
+            width: 2px;
+            background: #78909c;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .v-connector::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+            border-top: 8px solid #78909c;
+        }
+
+        .v-connector-no-arrow {
+            width: 2px;
+            background: #78909c;
+            margin: 0 auto;
+        }
+
+        /* ===== Specific Section Styles ===== */
+        .section-independent {
+            margin-top: 50px;
+            border-top: 1px dashed #aaa;
+            padding-top: 10px;
+        }
+
+        .section-independent-title {
+            text-align: center;
+            font-size: 13px;
+            color: #888;
+            font-style: italic;
+            margin-bottom: 16px;
+        }
+
+        /* ===== Legend ===== */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #555;
+        }
+
+        .legend-color {
+            width: 18px;
+            height: 14px;
+            border-radius: 3px;
+            display: inline-block;
+        }
+
+        /* ===== Branch Annotations ===== */
+        .annotation {
+            font-size: 11px;
+            color: #666;
+            font-style: italic;
+        }
+
+        /* ===== The actual flowchart structure ===== */
+        .fc-center {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Homepage row with side nodes */
+        .homepage-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .homepage-center {
+            flex: 0 0 auto;
+        }
+
+        .homepage-side-left,
+        .homepage-side-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .homepage-side-left {
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+
+        .homepage-side-right {
+            justify-content: flex-start;
+            padding-left: 10px;
+        }
+
+        /* Dashed horizontal connector */
+        .h-dash {
+            width: 30px;
+            border-top: 2px dashed #999;
+            position: relative;
+        }
+
+        .h-dash-right::after {
+            content: '';
+            position: absolute;
+            right: -6px;
+            top: -5px;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 7px solid #999;
+        }
+
+        .h-dash-left::after {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: -5px;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-right: 7px solid #999;
+        }
+
+        /* API branches container */
+        .api-branch-container {
+            display: flex;
+            width: 100%;
+            position: relative;
+        }
+
+        .api-branch-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .api-branch-right {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .api-branch-label {
+            font-size: 11px;
+            color: #666;
+            font-style: italic;
+            margin-bottom: 6px;
+        }
+
+        /* Result branches */
+        .result-branches {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            padding: 0 20px;
+            gap: 20px;
+        }
+
+        .result-branch-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Merge point visual */
+        .merge-lines {
+            width: 100%;
+            height: 30px;
+            position: relative;
+        }
+
+        /* Branch connector SVG overlay */
+        .branch-overlay {
+            width: 100%;
+            position: relative;
+            height: 60px;
+        }
+
+        .branch-overlay svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 760px) {
+            .flowchart-container {
+                width: 100%;
+            }
+            .result-branches {
+                padding: 0 5px;
+                gap: 8px;
+            }
+            .node {
+                padding: 10px 14px;
+            }
+            .node .label {
+                font-size: 12px;
+            }
+            .node .sub {
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="flowchart-container">
+        <!-- Title -->
+        <div class="title">Krishi Mitra — Application Flow</div>
+
+        <!-- Flowchart -->
+        <div class="fc-center">
+
+            <!-- 1. User opens app -->
+            <div class="node node-start node-pill">
+                <div class="label">User opens app</div>
+            </div>
+
+            <div class="v-connector" style="height: 35px;"></div>
+
+            <!-- 2. Homepage row with Language toggle + Dashboard -->
+            <div class="homepage-row">
+                <div class="homepage-side-left">
+                    <div class="node node-language" style="min-width: 120px;">
+                        <div class="label">Language toggle</div>
+                        <div class="sub">EN / HI / OD</div>
+                    </div>
+                    <div class="h-dash h-dash-right" style="width: 25px;"></div>
+                </div>
+
+                <div class="homepage-center">
+                    <div class="node node-homepage" style="min-width: 280px;">
+                        <div class="label">Homepage</div>
+                        <div class="sub">Soil Analysis &amp; Recommendation form</div>
+                    </div>
+                </div>
+
+                <div class="homepage-side-right">
+                    <div class="h-dash h-dash-right" style="width: 25px;"></div>
+                    <div class="node node-dashboard" style="min-width: 120px;">
+                        <div class="label">Dashboard</div>
+                        <div class="sub">Model accuracy charts</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="v-connector" style="height: 35px;"></div>
+
+            <!-- 3. Select state & district -->
+            <div class="node node-select" style="min-width: 300px;">
+                <div class="label">Select state &amp; district</div>
+                <div class="sub">Dropdown — all Indian states</div>
+            </div>
+
+            <div class="v-connector" style="height: 35px;"></div>
+
+            <!-- 4. Click Fetch Weather -->
+            <div class="node node-weather" style="min-width: 300px;">
+                <div class="label">Click Fetch Weather</div>
+                <div class="sub">OpenWeatherMap API call</div>
+            </div>
+
+            <!-- API Branch Lines -->
+            <div class="branch-overlay" style="height: 50px;">
+                <svg viewBox="0 0 720 50" preserveAspectRatio="none">
+                    <!-- Center down -->
+                    <line x1="360" y1="0" x2="360" y2="10" stroke="#78909c" stroke-width="2"/>
+                    <!-- Left branch -->
+                    <line x1="360" y1="10" x2="155" y2="10" stroke="#78909c" stroke-width="2"/>
+                    <line x1="155" y1="10" x2="155" y2="44" stroke="#78909c" stroke-width="2"/>
+                    <polygon points="149,42 155,50 161,42" fill="#78909c"/>
+                    <!-- Right branch -->
+                    <line x1="360" y1="10" x2="565" y2="10" stroke="#78909c" stroke-width="2"/>
+                    <line x1="565" y1="10" x2="565" y2="44" stroke="#78909c" stroke-width="2"/>
+                    <polygon points="559,42 565,50 571,42" fill="#78909c"/>
+                </svg>
+            </div>
+
+            <!-- API Branch labels + nodes -->
+            <div class="api-branch-container">
+                <div class="api-branch-left">
+                    <div class="api-branch-label">API success</div>
+                    <div class="node node-api-success" style="min-width: 200px;">
+                        <div class="label" style="font-weight: 400; font-size: 12px;">Temp, Humidity, Rainfall auto-filled</div>
+                    </div>
+                </div>
+                <div class="api-branch-right">
+                    <div class="api-branch-label">API fails</div>
+                    <div class="node node-api-fail" style="min-width: 180px;">
+                        <div class="label" style="font-weight: 400; font-size: 12px;">User enters manually</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Merge Lines -->
+            <div class="branch-overlay" style="height: 50px;">
+                <svg viewBox="0 0 720 50" preserveAspectRatio="none">
+                    <!-- Left merge -->
+                    <line x1="155" y1="0" x2="155" y2="35" stroke="#78909c" stroke-width="2"/>
+                    <line x1="155" y1="35" x2="360" y2="35" stroke="#78909c" stroke-width="2"/>
+                    <!-- Right merge -->
+                    <line x1="565" y1="0" x2="565" y2="35" stroke="#78909c" stroke-width="2"/>
+                    <line x1="565" y1="35" x2="360" y2="35" stroke="#78909c" stroke-width="2"/>
+                    <!-- Down arrow -->
+                    <line x1="360" y1="35" x2="360" y2="44" stroke="#78909c" stroke-width="2"/>
+                    <polygon points="354,42 360,50 366,42" fill="#78909c"/>
+                </svg>
+            </div>
+
+            <!-- 5. Enter N, P, K, Soil pH -->
+            <div class="node node-npk" style="min-width: 300px;">
+                <div class="label">Enter N, P, K, Soil pH</div>
+                <div class="sub">Manual input by farmer</div>
+            </div>
+
+            <div class="v-connector" style="height: 35px;"></div>
+
+            <!-- 6. Click Get Recommendation -->
+            <div class="node node-recommend" style="min-width: 300px;">
+                <div class="label">Click Get Recommendation</div>
+            </div>
+
+            <div class="v-connector" style="height: 35px;"></div>
+
+            <!-- 7. Flask backend processes request -->
+            <div class="node node-flask" style="min-width: 340px;">
+                <div class="label">Flask backend processes request</div>
+                <div class="sub">Loads crop_model.pkl → runs ML prediction</div>
+            </div>
+
+            <div class="v-connector" style="height: 35px;"></div>
+
+            <!-- 8. Result page loads -->
+            <div class="node node-result" style="min-width: 280px;">
+                <div class="label">Result page loads</div>
+            </div>
+
+            <!-- Result branch lines -->
+            <div class="branch-overlay" style="height: 50px;">
+                <svg viewBox="0 0 720 50" preserveAspectRatio="none">
+                    <!-- Center down -->
+                    <line x1="360" y1="0" x2="360" y2="10" stroke="#78909c" stroke-width="2" stroke-dasharray="6,4"/>
+                    <!-- Left branch -->
+                    <line x1="360" y1="10" x2="120" y2="10" stroke="#78909c" stroke-width="2" stroke-dasharray="6,4"/>
+                    <line x1="120" y1="10" x2="120" y2="44" stroke="#78909c" stroke-width="2" stroke-dasharray="6,4"/>
+                    <polygon points="114,42 120,50 126,42" fill="#78909c"/>
+                    <!-- Center branch -->
+                    <line x1="360" y1="10" x2="360" y2="44" stroke="#78909c" stroke-width="2" stroke-dasharray="6,4"/>
+                    <polygon points="354,42 360,50 366,42" fill="#78909c"/>
+                    <!-- Right branch -->
+                    <line x1="360" y1="10" x2="600" y2="10" stroke="#78909c" stroke-width="2" stroke-dasharray="6,4"/>
+                    <line x1="600" y1="10" x2="600" y2="44" stroke="#78909c" stroke-width="2" stroke-dasharray="6,4"/>
+                    <polygon points="594,42 600,50 606,42" fill="#78909c"/>
+                </svg>
+            </div>
+
+            <!-- Result branches -->
+            <div class="result-branches">
+                <div class="result-branch-item">
+                    <div class="node node-top3">
+                        <div class="label">Top 3 crops</div>
+                        <div class="sub">With confidence %</div>
+                    </div>
+                </div>
+                <div class="result-branch-item">
+                    <div class="node node-regional">
+                        <div class="label">Regional badge</div>
+                        <div class="sub">Common / Uncommon</div>
+                    </div>
+                </div>
+                <div class="result-branch-item">
+                    <div class="node node-fertilizer">
+                        <div class="label">Fertilizer advice</div>
+                        <div class="sub">NPK deficiency fix</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Independent Flow Section -->
+            <div class="section-independent" style="width: 100%;">
+                <div class="section-independent-title">Independent flow — Yield Prediction</div>
+
+                <div class="fc-center">
+                    <!-- Yield page -->
+                    <div class="node node-yield-page" style="min-width: 320px;">
+                        <div class="label">Yield page</div>
+                        <div class="sub">State, Season, Crop, Area input</div>
+                    </div>
+
+                    <div class="v-connector" style="height: 35px;"></div>
+
+                    <!-- Yield result -->
+                    <div class="node node-yield-result" style="min-width: 320px;">
+                        <div class="label">Yield result</div>
+                        <div class="sub" style="opacity: 1; color: #cfd8dc;">Predicted kg/ha + total production</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <span class="legend-color" style="background: #f5e6d0; border: 1px solid #c9a96e;"></span>
+                Main flow
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #90caf9; border: 1px solid #64b5f6;"></span>
+                Backend
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #ffe0b2; border: 1px solid #ffb74d;"></span>
+                Fertilizer/Yield
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #4db6ac; border: 1px solid #26a69a;"></span>
+                Weather/Regional
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #c8e6c9; border: 1px solid #81c784;"></span>
+                Features
+            </div>
+            <div class="legend-item">
+                <span class="legend-color" style="background: #455a64; border: 1px solid #37474f;"></span>
+                CTA/Result page
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
